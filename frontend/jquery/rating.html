@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ratings - Smart Campus</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    .rating-page { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+    .rating-card { padding: 32px; margin-bottom: 24px; }
+    .rating-card h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .rating-card p { color: var(--text-muted); margin-bottom: 16px; font-size: 0.9rem; }
+    .star-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .star {
+      font-size: 2.5rem; cursor: pointer; color: #3a3a5a;
+      transition: all 0.2s; user-select: none; display: inline-block;
+    }
+    .star.active { color: #ffd700; text-shadow: 0 0 12px rgba(255,215,0,0.5); }
+    .star:hover { transform: scale(1.2); }
+    .rating-display {
+      font-size: 1.1rem; font-weight: 700; color: var(--accent-1);
+      min-width: 60px;
+    }
+    .pulse { animation: pulse 0.4s ease; }
+    @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.4)} 100%{transform:scale(1)} }
+    @keyframes slideIn { from{opacity:0;transform:translateX(100px)} to{opacity:1;transform:translateX(0)} }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="../html/index.html" class="navbar-brand">🎓 Smart Campus</a>
+    <ul class="navbar-links">
+      <li><a href="../html/index.html">Home</a></li>
+      <li><a href="../bootstrap/navbar.html">Food Court</a></li>
+      <li><a href="../angular/student.html">Students</a></li>
+    </ul>
+  </nav>
+
+  <div class="rating-page">
+    <div class="text-center mb-3 fade-in">
+      <h1 class="gradient-text">⭐ Campus Ratings</h1>
+      <p class="text-muted">Rate our campus facilities and help us improve!</p>
+    </div>
+
+    <!-- Food Quality Rating -->
+    <div class="card rating-card fade-in" style="animation-delay:0.1s">
+      <h3>🍽️ Food Quality</h3>
+      <p>Rate the quality of food served in the campus canteen.</p>
+      <div class="rating-widget" id="food-rating">
+        <div class="star-row">
+          <div>
+            <span class="star" data-value="1">☆</span>
+            <span class="star" data-value="2">☆</span>
+            <span class="star" data-value="3">☆</span>
+            <span class="star" data-value="4">☆</span>
+            <span class="star" data-value="5">☆</span>
+          </div>
+          <span class="rating-display">0 / 5</span>
+          <input type="hidden" class="rating-value" value="0">
+          <button class="btn btn-primary btn-sm" onclick="submitRating('Food', 'food-rating')">
+            <i class="fas fa-paper-plane"></i> Submit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hostel Rating -->
+    <div class="card rating-card fade-in" style="animation-delay:0.2s">
+      <h3>🏠 Hostel Facilities</h3>
+      <p>Rate the cleanliness and amenities in your hostel.</p>
+      <div class="rating-widget" id="hostel-rating">
+        <div class="star-row">
+          <div>
+            <span class="star" data-value="1">☆</span>
+            <span class="star" data-value="2">☆</span>
+            <span class="star" data-value="3">☆</span>
+            <span class="star" data-value="4">☆</span>
+            <span class="star" data-value="5">☆</span>
+          </div>
+          <span class="rating-display">0 / 5</span>
+          <input type="hidden" class="rating-value" value="0">
+          <button class="btn btn-primary btn-sm" onclick="submitRating('Hostel', 'hostel-rating')">
+            <i class="fas fa-paper-plane"></i> Submit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Faculty Rating -->
+    <div class="card rating-card fade-in" style="animation-delay:0.3s">
+      <h3>👨‍🏫 Faculty Performance</h3>
+      <p>Rate the teaching quality and faculty support.</p>
+      <div class="rating-widget" id="faculty-rating">
+        <div class="star-row">
+          <div>
+            <span class="star" data-value="1">☆</span>
+            <span class="star" data-value="2">☆</span>
+            <span class="star" data-value="3">☆</span>
+            <span class="star" data-value="4">☆</span>
+            <span class="star" data-value="5">☆</span>
+          </div>
+          <span class="rating-display">0 / 5</span>
+          <input type="hidden" class="rating-value" value="0">
+          <button class="btn btn-primary btn-sm" onclick="submitRating('Academics', 'faculty-rating')">
+            <i class="fas fa-paper-plane"></i> Submit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transport Rating -->
+    <div class="card rating-card fade-in" style="animation-delay:0.4s">
+      <h3>🚌 Transport Services</h3>
+      <p>Rate the campus bus and transport facilities.</p>
+      <div class="rating-widget" id="transport-rating">
+        <div class="star-row">
+          <div>
+            <span class="star" data-value="1">☆</span>
+            <span class="star" data-value="2">☆</span>
+            <span class="star" data-value="3">☆</span>
+            <span class="star" data-value="4">☆</span>
+            <span class="star" data-value="5">☆</span>
+          </div>
+          <span class="rating-display">0 / 5</span>
+          <input type="hidden" class="rating-value" value="0">
+          <button class="btn btn-primary btn-sm" onclick="submitRating('Transport', 'transport-rating')">
+            <i class="fas fa-paper-plane"></i> Submit
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="rating.js"></script>
+</body>
+</html>

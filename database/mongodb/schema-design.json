@@ -1,0 +1,49 @@
+{
+  "Users": {
+    "_id": "ObjectId",
+    "name": "String",
+    "email": "String",
+    "password": "Hash",
+    "role": "['student', 'faculty', 'admin']"
+  },
+  "Students": {
+    "_id": "ObjectId",
+    "name": "String",
+    "rollNo": "String",
+    "department": "String",
+    "year": "Number",
+    "email": "String",
+    "phone": "String"
+  },
+  "Orders": {
+    "_id": "ObjectId",
+    "userId": "ObjectId(User)",
+    "items": [
+      {
+        "name": "String",
+        "price": "Number",
+        "quantity": "Number"
+      }
+    ],
+    "totalAmount": "Number",
+    "status": "['pending', 'confirmed', 'delivered']"
+  },
+  "Complaints": {
+    "_id": "ObjectId",
+    "userId": "ObjectId(User)",
+    "subject": "String",
+    "description": "String",
+    "category": "['food', 'hostel', 'academics']",
+    "status": "['open', 'resolved']"
+  },
+  "Votes": {
+    "_id": "ObjectId",
+    "title": "String",
+    "options": [
+      {
+         "label": "String",
+         "votes": "Number"
+      }
+    ]
+  }
+}

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile / CV - Smart Campus</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    .cv-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .cv-header { text-align: center; padding: 40px; border-bottom: 2px solid var(--accent-1); }
+    .cv-avatar {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; margin: 0 auto 16px; color: #fff;
+    }
+    .cv-section { padding: 24px 0; border-bottom: 1px solid var(--border-color); }
+    .cv-section h3 { color: var(--accent-1); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    .cv-item { margin-bottom: 16px; padding-left: 20px; border-left: 3px solid var(--accent-2); }
+    .cv-item h4 { font-size: 1rem; font-weight: 600; }
+    .cv-item .period { font-size: 0.8rem; color: var(--text-muted); }
+    .cv-item p { color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-tag {
+      padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+      background: rgba(233,69,96,0.1); color: var(--accent-1); border: 1px solid rgba(233,69,96,0.2);
+    }
+    .contact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .contact-item { display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: 0.9rem; }
+    .contact-item i { color: var(--accent-1); width: 20px; text-align: center; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">🎓 Smart Campus</a>
+    <ul class="navbar-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+  </nav>
+
+  <div class="cv-container fade-in">
+    <div class="card" style="padding:0;overflow:hidden">
+      <!-- Header -->
+      <div class="cv-header">
+        <div class="cv-avatar">👤</div>
+        <h1 class="gradient-text" id="cv-name">Your Name</h1>
+        <p class="text-muted">Computer Science Student | Smart Campus Member</p>
+      </div>
+
+      <div style="padding:0 32px 32px">
+        <!-- Contact -->
+        <div class="cv-section">
+          <h3><i class="fas fa-address-book"></i> Contact Information</h3>
+          <div class="contact-grid">
+            <div class="contact-item"><i class="fas fa-envelope"></i> student@campus.edu</div>
+            <div class="contact-item"><i class="fas fa-phone"></i> +91 9876543210</div>
+            <div class="contact-item"><i class="fas fa-map-marker-alt"></i> Hyderabad, India</div>
+            <div class="contact-item"><i class="fab fa-linkedin"></i> linkedin.com/in/student</div>
+          </div>
+        </div>
+
+        <!-- Objective -->
+        <div class="cv-section">
+          <h3><i class="fas fa-bullseye"></i> Objective</h3>
+          <p class="text-muted">Enthusiastic Computer Science student seeking opportunities in full-stack web development. Passionate about building scalable applications using modern technologies.</p>
+        </div>
+
+        <!-- Education -->
+        <div class="cv-section">
+          <h3><i class="fas fa-graduation-cap"></i> Education</h3>
+          <div class="cv-item">
+            <h4>B.Tech in Computer Science & Engineering</h4>
+            <div class="period">2023 – 2027 | Smart Campus University</div>
+            <p>CGPA: 8.5 / 10</p>
+          </div>
+          <div class="cv-item">
+            <h4>Intermediate (MPC)</h4>
+            <div class="period">2021 – 2023 | State Board</div>
+            <p>Percentage: 92%</p>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="cv-section">
+          <h3><i class="fas fa-code"></i> Technical Skills</h3>
+          <div class="skill-tags">
+            <span class="skill-tag">HTML5</span>
+            <span class="skill-tag">CSS3</span>
+            <span class="skill-tag">JavaScript</span>
+            <span class="skill-tag">Node.js</span>
+            <span class="skill-tag">Express</span>
+            <span class="skill-tag">MongoDB</span>
+            <span class="skill-tag">React</span>
+            <span class="skill-tag">Angular</span>
+            <span class="skill-tag">Java</span>
+            <span class="skill-tag">MySQL</span>
+            <span class="skill-tag">Bootstrap</span>
+            <span class="skill-tag">jQuery</span>
+            <span class="skill-tag">Git</span>
+          </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="cv-section">
+          <h3><i class="fas fa-project-diagram"></i> Projects</h3>
+          <div class="cv-item">
+            <h4>Smart Campus Automation System</h4>
+            <div class="period">Full Stack Web Application</div>
+            <p>Built a campus management system with food ordering, student CRUD, voting, complaints, and leave management using Node.js, MongoDB, Angular, React, Java Servlets, and JSP.</p>
+          </div>
+          <div class="cv-item">
+            <h4>Online Voting Platform</h4>
+            <div class="period">React.js + Node.js</div>
+            <p>Developed a real-time voting application using React for UI and Node.js REST APIs with MongoDB for data persistence.</p>
+          </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="cv-section" style="border:none">
+          <h3><i class="fas fa-certificate"></i> Certifications</h3>
+          <div class="cv-item">
+            <h4>Full Stack Web Development</h4>
+            <div class="period">Coursera / Udemy</div>
+          </div>
+          <div class="cv-item">
+            <h4>MongoDB for Developers</h4>
+            <div class="period">MongoDB University</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

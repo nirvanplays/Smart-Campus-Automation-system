@@ -1,0 +1,14 @@
+CREATE DATABASE IF NOT EXISTS smartcampus;
+USE smartcampus;
+
+CREATE TABLE mobiles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    brand VARCHAR(100) NOT NULL,
+    model VARCHAR(100) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    ram VARCHAR(20) NOT NULL,
+    storage VARCHAR(20) NOT NULL,
+    owner_name VARCHAR(150) NOT NULL,
+    reg_no VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

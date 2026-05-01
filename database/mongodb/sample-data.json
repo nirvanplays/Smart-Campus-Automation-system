@@ -1,0 +1,27 @@
+[
+  {
+    "collection": "votes",
+    "documents": [
+      {
+        "title": "Best Food in Canteen?",
+        "options": [
+          {"label": "Biryani", "votes": 45},
+          {"label": "Dosa", "votes": 30},
+          {"label": "Fried Rice", "votes": 20}
+        ],
+        "isActive": true
+      }
+    ]
+  },
+  {
+    "collection": "complaints",
+    "documents": [
+      {
+        "subject": "Wifi Issue in Hostel",
+        "description": "The wifi in Block A is entirely down.",
+        "category": "hostel",
+        "status": "open"
+      }
+    ]
+  }
+]

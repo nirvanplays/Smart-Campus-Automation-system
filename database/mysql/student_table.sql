@@ -1,0 +1,13 @@
+CREATE DATABASE IF NOT EXISTS smartcampus;
+USE smartcampus;
+
+CREATE TABLE students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    roll_no VARCHAR(50) NOT NULL UNIQUE,
+    department VARCHAR(50) NOT NULL,
+    year INT NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    phone VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

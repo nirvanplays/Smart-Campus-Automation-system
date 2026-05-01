@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Campus Automation - Unified Dashboard">
+  <title>Smart Campus Dashboard</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">🎓 Smart Campus Unified</div>
+    <ul class="navbar-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li id="nav-student-link" style="display:none;"><a href="../angular/student.html">Students</a></li>
+      <li><a href="../bootstrap/navbar.html">Food Court</a></li>
+      <li id="nav-login-link"><a href="login.html">Login</a></li>
+      <li id="nav-logout-link" style="display:none;"><a href="#" onclick="logoutUser()">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero fade-in">
+    <h1 class="gradient-text">Welcome to Smart Campus</h1>
+    <p id="welcome-message">Please login to access the full features.</p>
+    <div class="flex-center gap-2" id="hero-auth-buttons">
+      <a href="register.html" class="btn btn-primary"><i class="fas fa-user-plus"></i> Register</a>
+      <a href="login.html" class="btn btn-secondary"><i class="fas fa-sign-in-alt"></i> Login</a>
+    </div>
+  </section>
+
+  <!-- Unified Dashboard Grid -->
+  <section class="container mt-4">
+    <h2 class="text-center gradient-text mb-3">Module Dashboard</h2>
+    <div id="dashboard-message" class="alert alert-warning text-center" style="display:none;">
+      Some modules are restricted based on your role.
+    </div>
+    
+    <div class="grid-3" id="features-grid">
+
+      <!-- React Voting -->
+      <div class="card fade-in" style="animation-delay:0.1s">
+        <div style="font-size:2.5rem">🗳️</div>
+        <h3>Voting App (React)</h3>
+        <p class="text-muted">Live campus polling and results. Runs on port 3001.</p>
+        <a href="http://localhost:3001" target="_blank" class="btn btn-primary btn-sm mt-2">Open Voting App</a>
+      </div>
+
+      <!-- React Leave -->
+      <div class="card fade-in" style="animation-delay:0.2s">
+        <div style="font-size:2.5rem">📝</div>
+        <h3>Leave App (React)</h3>
+        <p class="text-muted">Apply for leaves and track progress. Runs on port 3002.</p>
+        <a href="http://localhost:3002" target="_blank" class="btn btn-primary btn-sm mt-2">Open Leave App</a>
+      </div>
+
+      <!-- Node Food Court -->
+      <div class="card fade-in" style="animation-delay:0.3s">
+        <div style="font-size:2.5rem">🍽️</div>
+        <h3>Food Court (Node+Bootstrap)</h3>
+        <p class="text-muted">Dynamic menu and shopping cart stored in MongoDB.</p>
+        <a href="../bootstrap/navbar.html" class="btn btn-primary btn-sm mt-2">Order Food</a>
+      </div>
+
+      <!-- Angular Students -->
+      <div class="card fade-in admin-only-feature" style="animation-delay:0.4s; display:none;">
+        <div style="font-size:2.5rem">📚</div>
+        <h3>Student Management (Angular)</h3>
+        <p class="text-muted">Full CRUD for student records (Restricted to Faculty/Admin).</p>
+        <a href="../angular/student.html" class="btn btn-success btn-sm mt-2">Manage Students</a>
+      </div>
+
+      <!-- Java Servlet Registration -->
+      <div class="card fade-in admin-only-feature" style="animation-delay:0.5s; display:none;">
+        <div style="font-size:2.5rem">☕</div>
+        <h3>Legacy Reg (Java Servlets)</h3>
+        <p class="text-muted">JDBC MySQL forms for Mobile & Student registration.</p>
+        <a href="http://localhost:8080/SmartCampusJava/register.html" target="_blank" class="btn btn-warning btn-sm mt-2" style="color:#000;">Open Servlet Forms</a>
+      </div>
+
+      <!-- jQuery Ratings -->
+      <div class="card fade-in" style="animation-delay:0.6s">
+        <div style="font-size:2.5rem">⭐</div>
+        <h3>Ratings & Reviews (jQuery)</h3>
+        <p class="text-muted">Interactive star ratings for campus facilities.</p>
+        <a href="../jquery/rating.html" class="btn btn-primary btn-sm mt-2">Rate Now</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Live Stats -->
+  <section class="container mt-5 mb-3">
+    <h3 class="text-center text-muted mb-4">Live API Statistics</h3>
+    <div class="grid-4">
+      <div class="card text-center">
+        <div style="font-size:2rem;color:var(--accent-1)" id="stat-students">0</div>
+        <div class="text-muted">Students</div>
+      </div>
+      <div class="card text-center">
+        <div style="font-size:2rem;color:var(--success)" id="stat-orders">0</div>
+        <div class="text-muted">Orders Today</div>
+      </div>
+      <div class="card text-center">
+        <div style="font-size:2rem;color:var(--warning)" id="stat-complaints">0</div>
+        <div class="text-muted">Complaints</div>
+      </div>
+      <div class="card text-center">
+        <div style="font-size:2rem;color:var(--accent-3)" id="stat-polls">0</div>
+        <div class="text-muted">Active Polls</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center p-3 text-muted mt-5" style="border-top:1px solid var(--border-color)">
+    <p>© 2026 Smart Campus Automation Unified. All rights reserved.</p>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

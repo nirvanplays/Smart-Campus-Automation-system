@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Court - Smart Campus</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    body { background: #0a0a23 !important; color: #f0f0f0; font-family: 'Inter', sans-serif; }
+    .navbar { background: linear-gradient(135deg, #0f3460, #16213e) !important; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .navbar-brand { font-weight: 800; font-size: 1.3rem; }
+    .nav-link { font-weight: 500; transition: color 0.3s; }
+    .nav-link:hover { color: #e94560 !important; }
+    .food-card {
+      background: #16213e; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; transition: all 0.3s; overflow: hidden;
+    }
+    .food-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(233,69,96,0.15); border-color: rgba(233,69,96,0.3); }
+    .food-emoji { font-size: 3.5rem; padding: 24px 0; }
+    .food-card .card-body { padding: 20px; }
+    .badge-cat { background: rgba(233,69,96,0.15); color: #e94560; font-weight: 600; }
+    .btn-add { background: linear-gradient(135deg, #e94560, #533483); border: none; font-weight: 600; }
+    .btn-add:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(233,69,96,0.4); }
+    .cart-sidebar {
+      position: fixed; right: -420px; top: 0; width: 400px; height: 100vh;
+      background: #16213e; border-left: 1px solid rgba(255,255,255,0.08);
+      z-index: 1050; transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+      padding: 24px; overflow-y: auto; box-shadow: -8px 0 40px rgba(0,0,0,0.5);
+    }
+    .cart-sidebar.open { right: 0; }
+    .cart-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1040;
+      display: none; backdrop-filter: blur(4px);
+    }
+    .cart-overlay.open { display: block; }
+    .filter-btn { background: #1a1a3e; border: 1px solid rgba(255,255,255,0.1); color: #a0a0c0; font-weight: 500; border-radius: 20px; padding: 6px 18px; transition: all 0.3s; cursor: pointer; }
+    .filter-btn:hover, .filter-btn.active { background: rgba(233,69,96,0.15); color: #e94560; border-color: rgba(233,69,96,0.3); }
+  </style>
+</head>
+<body>
+  <!-- Bootstrap Navbar (Task 4) -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand" href="../html/index.html">🎓 Smart Campus</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="../html/index.html"><i class="fas fa-home"></i> Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="#"><i class="fas fa-utensils"></i> Food Court</a></li>
+          <li class="nav-item"><a class="nav-link" href="../angular/student.html"><i class="fas fa-users"></i> Students</a></li>
+          <li class="nav-item"><a class="nav-link" href="../jquery/rating.html"><i class="fas fa-star"></i> Ratings</a></li>
+          <li class="nav-item"><a class="nav-link" href="../html/profile.html"><i class="fas fa-id-card"></i> Profile</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-h"></i> More</a>
+            <ul class="dropdown-menu dropdown-menu-dark">
+              <li><a class="dropdown-item" href="../html/login.html">Login</a></li>
+              <li><a class="dropdown-item" href="../html/register.html">Register</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#">Complaints</a></li>
+            </ul>
+          </li>
+        </ul>
+        <button class="btn btn-outline-light position-relative" onclick="toggleCart()">
+          <i class="fas fa-shopping-cart"></i> Cart
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Cart Overlay & Sidebar -->
+  <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+  <div class="cart-sidebar" id="cart-sidebar">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 style="margin:0">🛒 Your Cart</h4>
+      <button class="btn btn-sm btn-outline-light" onclick="toggleCart()"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="cart-items"></div>
+    <hr style="border-color:rgba(255,255,255,0.1)">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <strong>Total:</strong>
+      <strong style="color:#00c897;font-size:1.2rem" class="cart-total">₹0</strong>
+    </div>
+    <button class="btn btn-add w-100 text-white" onclick="Cart.checkout()">
+      <i class="fas fa-check-circle"></i> Place Order
+    </button>
+    <button class="btn btn-outline-secondary w-100 mt-2" onclick="Cart.clear()">
+      <i class="fas fa-trash"></i> Clear Cart
+    </button>
+  </div>
+
+  <!-- Page Content -->
+  <div class="container-fluid px-4 mt-4">
+    <div class="text-center mb-4">
+      <h2 style="font-weight:800;background:linear-gradient(135deg,#e94560,#533483);-webkit-background-clip:text;-webkit-text-fill-color:transparent">🍽️ Campus Food Court</h2>
+      <p class="text-muted">Fresh food, fast delivery right to your department!</p>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap" id="filters">
+      <button class="filter-btn active" onclick="filterMenu('all')">All</button>
+      <button class="filter-btn" onclick="filterMenu('breakfast')">🥞 Breakfast</button>
+      <button class="filter-btn" onclick="filterMenu('lunch')">🍛 Lunch</button>
+      <button class="filter-btn" onclick="filterMenu('dinner')">🍜 Dinner</button>
+      <button class="filter-btn" onclick="filterMenu('snacks')">🥟 Snacks</button>
+      <button class="filter-btn" onclick="filterMenu('beverages')">☕ Beverages</button>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="row g-4" id="menu-grid">
+      <div class="text-center p-5"><div class="spinner-border text-danger"></div><p class="text-muted mt-2">Loading menu...</p></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/cart.js"></script>
+  <script>
+    const API = 'http://localhost:3000/api';
+    let menuData = [];
+
+    function toggleCart() {
+      document.getElementById('cart-sidebar').classList.toggle('open');
+      document.getElementById('cart-overlay').classList.toggle('open');
+    }
+
+    function renderMenu(items) {
+      const grid = document.getElementById('menu-grid');
+      if (items.length === 0) {
+        grid.innerHTML = '<div class="text-center p-5"><p class="text-muted">No items found</p></div>';
+        return;
+      }
+      grid.innerHTML = items.map((item, i) => `
+        <div class="col-lg-3 col-md-4 col-sm-6" style="animation:fadeIn 0.4s ease ${i * 0.05}s both">
+          <div class="food-card text-center">
+            <div class="food-emoji">${item.image}</div>
+            <div class="card-body">
+              <span class="badge badge-cat mb-2">${item.category}</span>
+              <h5 class="mb-1">${item.name}</h5>
+              <p style="font-size:1.3rem;font-weight:700;color:#00c897">₹${item.price}</p>
+              <button class="btn btn-add btn-sm text-white w-100" onclick='Cart.addItem(${JSON.stringify(item)})'>
+                <i class="fas fa-cart-plus"></i> Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterMenu(category) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      if (category === 'all') {
+        renderMenu(menuData);
+      } else {
+        renderMenu(menuData.filter(i => i.category === category));
+      }
+    }
+
+    async function loadMenu() {
+      try {
+        const res = await fetch(`${API}/food/menu`);
+        menuData = await res.json();
+        renderMenu(menuData);
+      } catch (err) {
+        // Fallback menu if server is down
+        menuData = [
+          { id:1, name:'Masala Dosa', price:60, category:'breakfast', image:'🥞' },
+          { id:2, name:'Idli Sambar', price:40, category:'breakfast', image:'🍚' },
+          { id:3, name:'Veg Biryani', price:120, category:'lunch', image:'🍛' },
+          { id:4, name:'Paneer Butter', price:150, category:'lunch', image:'🧈' },
+          { id:5, name:'Chicken Biryani', price:180, category:'lunch', image:'🍗' },
+          { id:6, name:'Fried Rice', price:100, category:'dinner', image:'🍜' },
+          { id:7, name:'Coffee', price:30, category:'beverages', image:'☕' },
+          { id:8, name:'Fresh Juice', price:50, category:'beverages', image:'🧃' },
+          { id:9, name:'Samosa', price:20, category:'snacks', image:'🥟' },
+          { id:10, name:'Sandwich', price:70, category:'snacks', image:'🥪' },
+        ];
+        renderMenu(menuData);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadMenu);
+  </script>
+</body>
+</html>

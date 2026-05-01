@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="SmartCampusApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management - Smart Campus</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    .student-page { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+    .add-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+    .edit-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .edit-modal { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 32px; width: 90%; max-width: 500px; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; text-align: center; }
+    .stat-card .num { font-size: 2rem; font-weight: 800; }
+    .stat-card .label { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+    table { width: 100%; }
+    table th { background: var(--accent-2); color: #fff; padding: 12px 16px; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    table td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; }
+    table tr:hover td { background: rgba(233,69,96,0.05); }
+    .action-btns { display: flex; gap: 8px; }
+  </style>
+</head>
+<body ng-controller="StudentController">
+  <nav class="navbar">
+    <a href="../html/index.html" class="navbar-brand">🎓 Smart Campus</a>
+    <ul class="navbar-links">
+      <li><a href="../html/index.html">Home</a></li>
+      <li><a href="../bootstrap/navbar.html">Food Court</a></li>
+      <li><a href="../jquery/rating.html">Ratings</a></li>
+    </ul>
+  </nav>
+
+  <div class="student-page">
+    <div class="text-center mb-3 fade-in">
+      <h1 class="gradient-text">📚 Student Management</h1>
+      <p class="text-muted">AngularJS + Node.js Express CRUD System</p>
+    </div>
+
+    <!-- Alert Message -->
+    <div ng-if="message" class="alert" ng-class="{'alert-success': messageType==='success', 'alert-danger': messageType==='danger', 'alert-warning': messageType==='warning'}">
+      {{message}}
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row fade-in">
+      <div class="stat-card">
+        <div class="num" style="color:var(--accent-1)">{{students.length}}</div>
+        <div class="label">Total Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:var(--success)">
+          {{(students | filter: {year: 1}).length + (students | filter: {year: 2}).length}}
+        </div>
+        <div class="label">Junior Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:var(--accent-3)">
+          {{(students | filter: {year: 3}).length + (students | filter: {year: 4}).length}}
+        </div>
+        <div class="label">Senior Students</div>
+      </div>
+    </div>
+
+    <!-- Add Student Form -->
+    <div class="card mb-3 fade-in" style="animation-delay:0.1s">
+      <h3><i class="fas fa-user-plus"></i> Add New Student</h3>
+      <form ng-submit="addStudent()" class="add-form mt-2">
+        <div class="form-group">
+          <label>Name *</label>
+          <input type="text" class="form-control" ng-model="newStudent.name" placeholder="Full Name" required>
+        </div>
+        <div class="form-group">
+          <label>Roll No *</label>
+          <input type="text" class="form-control" ng-model="newStudent.rollNo" placeholder="e.g. CS2024001" required>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" class="form-control" ng-model="newStudent.email" placeholder="student@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>Department *</label>
+          <select class="form-control" ng-model="newStudent.department" required>
+            <option value="">Select...</option>
+            <option value="CSE">CSE</option>
+            <option value="ECE">ECE</option>
+            <option value="ME">ME</option>
+            <option value="CE">CE</option>
+            <option value="EEE">EEE</option>
+            <option value="IT">IT</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Year *</label>
+          <select class="form-control" ng-model="newStudent.year" ng-init="newStudent.year=1" required>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" class="form-control" ng-model="newStudent.phone" placeholder="9876543210">
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end">
+          <button type="submit" class="btn btn-primary" style="width:100%">
+            <i class="fas fa-plus"></i> Add Student
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Search -->
+    <div class="card mb-3 fade-in" style="animation-delay:0.2s;padding:16px 24px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <i class="fas fa-search" style="color:var(--text-muted)"></i>
+        <input type="text" class="form-control" ng-model="searchQuery" placeholder="Search by name, roll no, or department..." style="border:none;background:transparent;padding:8px 0">
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div ng-if="loading" class="text-center p-3">
+      <div class="spinner"></div>
+      <p class="text-muted mt-1">Loading students...</p>
+    </div>
+
+    <!-- Student Table -->
+    <div class="card fade-in" style="animation-delay:0.3s;padding:0;overflow:hidden" ng-if="!loading">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Roll No</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Year</th>
+              <th>Phone</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="student in students | filter: filterStudents track by student._id">
+              <td>{{$index + 1}}</td>
+              <td><strong>{{student.name}}</strong></td>
+              <td><span class="badge badge-warning">{{student.rollNo}}</span></td>
+              <td>{{student.email}}</td>
+              <td><span class="badge badge-success">{{student.department}}</span></td>
+              <td>Year {{student.year}}</td>
+              <td>{{student.phone || '—'}}</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn btn-secondary btn-sm" ng-click="editStudent(student)" title="Edit">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-danger btn-sm" ng-click="deleteStudent(student._id)" title="Delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr ng-if="students.length === 0">
+              <td colspan="8" class="text-center p-3 text-muted">No students found. Add one above!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="edit-overlay" ng-if="editingStudent" ng-click="cancelEdit()">
+      <div class="edit-modal" ng-click="$event.stopPropagation()">
+        <h3><i class="fas fa-edit"></i> Edit Student</h3>
+        <form ng-submit="updateStudent()">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" class="form-control" ng-model="editingStudent.name" required>
+          </div>
+          <div class="form-group">
+            <label>Roll No</label>
+            <input type="text" class="form-control" ng-model="editingStudent.rollNo" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" class="form-control" ng-model="editingStudent.email" required>
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <select class="form-control" ng-model="editingStudent.department">
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="ME">ME</option>
+              <option value="CE">CE</option>
+              <option value="EEE">EEE</option>
+              <option value="IT">IT</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Year</label>
+            <select class="form-control" ng-model="editingStudent.year">
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" class="form-control" ng-model="editingStudent.phone">
+          </div>
+          <div style="display:flex;gap:12px;margin-top:16px">
+            <button type="submit" class="btn btn-primary" style="flex:1"><i class="fas fa-save"></i> Save</button>
+            <button type="button" class="btn btn-secondary" style="flex:1" ng-click="cancelEdit()"><i class="fas fa-times"></i> Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <script src="app.js"></script>
+  <script src="student-controller.js"></script>
+</body>
+</html>

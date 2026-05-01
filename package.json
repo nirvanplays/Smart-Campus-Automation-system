@@ -1,0 +1,15 @@
+{
+  "name": "smart-campus-automation-master",
+  "version": "1.0.0",
+  "description": "Master package for running all Node/React environments simultaneously via Concurrently.",
+  "scripts": {
+    "postinstall": "npm install --prefix backend-node && npm install --prefix frontend/react/voting-app && npm install --prefix frontend/react/leave-app",
+    "start-node": "npm start --prefix backend-node",
+    "start-voting": "set PORT=3001 && npm start --prefix frontend/react/voting-app",
+    "start-leave": "set PORT=3002 && npm start --prefix frontend/react/leave-app",
+    "start-all": "concurrently \"npm run start-node\" \"npm run start-voting\" \"npm run start-leave\" -n \"NODE,VOTE,LEAVE\" -c \"magenta,blue,yellow\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
