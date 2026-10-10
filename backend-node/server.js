@@ -17,7 +17,7 @@ const roomRoutes      = require('./routes/roomRoutes');
 const bookingRoutes   = require('./routes/bookingRoutes');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Connect to MongoDB
 connectDB();
@@ -69,18 +69,22 @@ app.get('/menu', (req, res) => {
 });
 
 // ─── Start Server ──────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`\n🚀 Smart Campus Server running at http://localhost:${PORT}`);
-  console.log(`📡 API Endpoints:`);
-  console.log(`   GET    /api/students`);
-  console.log(`   POST   /api/students`);
-  console.log(`   GET    /api/food/menu`);
-  console.log(`   POST   /api/food/orders`);
-  console.log(`   POST   /api/auth/register`);
-  console.log(`   POST   /api/auth/login`);
-  console.log(`   GET    /api/complaints`);
-  console.log(`   GET    /api/votes`);
-  console.log(`\n🌐 EJS Views:`);
-  console.log(`   GET    /       → Dashboard`);
-  console.log(`   GET    /menu   → Food Menu\n`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`\n🚀 Smart Campus Server running at http://localhost:${PORT}`);
+    console.log(`📡 API Endpoints:`);
+    console.log(`   GET    /api/students`);
+    console.log(`   POST   /api/students`);
+    console.log(`   GET    /api/food/menu`);
+    console.log(`   POST   /api/food/orders`);
+    console.log(`   POST   /api/auth/register`);
+    console.log(`   POST   /api/auth/login`);
+    console.log(`   GET    /api/complaints`);
+    console.log(`   GET    /api/votes`);
+    console.log(`\n🌐 EJS Views:`);
+    console.log(`   GET    /       → Dashboard`);
+    console.log(`   GET    /menu   → Food Menu\n`);
+  });
+}
+
+module.exports = app;

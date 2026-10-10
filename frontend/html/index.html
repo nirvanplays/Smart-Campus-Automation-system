@@ -3,11 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Smart Campus Automation - Unified Dashboard">
+  <meta name="description" content="Smart Campus Automation - Unified Dashboard for Students, Faculty and Admin">
   <title>Smart Campus Dashboard</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+    .module-card { cursor:pointer; transition: var(--transition); }
+    .module-card:hover { transform:translateY(-6px); border-color:rgba(233,69,96,0.4); box-shadow:0 16px 48px rgba(233,69,96,0.15); }
+    .module-icon { font-size:2.8rem; margin-bottom:12px; display:block; }
+    .module-tag { font-size:0.7rem; font-weight:600; padding:3px 8px; border-radius:12px; display:inline-block; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px; }
+    .tag-react    { background:rgba(97,218,251,0.15); color:#61dafb; }
+    .tag-node     { background:rgba(104,160,99,0.15); color:#68a063; }
+    .tag-angular  { background:rgba(221,0,49,0.15);   color:#dd0031; }
+    .tag-jquery   { background:rgba(0,121,214,0.15);  color:#0779d6; }
+    .tag-java     { background:rgba(245,130,49,0.15); color:#f58231; }
+    .tag-bootstrap{ background:rgba(121,82,179,0.15); color:#7952b3; }
+  </style>
 </head>
 <body>
   <!-- Navbar -->
@@ -15,7 +28,10 @@
     <div class="navbar-brand">🎓 Smart Campus Unified</div>
     <ul class="navbar-links">
       <li><a href="index.html">Dashboard</a></li>
-      <li><a href="profile.html">Profile</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="complaints.html">Complaints</a></li>
+      <li><a href="rooms.html">Rooms</a></li>
+      <li><a href="lostfound.html">Lost & Found</a></li>
       <li id="nav-student-link" style="display:none;"><a href="../angular/student.html">Students</a></li>
       <li><a href="../bootstrap/navbar.html">Food Court</a></li>
       <li id="nav-login-link"><a href="login.html">Login</a></li>
@@ -23,103 +39,198 @@
     </ul>
   </nav>
 
-  <!-- Hero Section -->
-  <section class="hero fade-in">
+  <!-- Hero -->
+  <section class="hero fade-in" style="padding:80px 20px 40px;">
     <h1 class="gradient-text">Welcome to Smart Campus</h1>
-    <p id="welcome-message">Please login to access the full features.</p>
+    <p id="welcome-message" style="font-size:1.1rem;color:var(--text-secondary);max-width:560px;margin:0 auto 28px;">A unified platform for students, faculty, and administrators.</p>
     <div class="flex-center gap-2" id="hero-auth-buttons">
       <a href="register.html" class="btn btn-primary"><i class="fas fa-user-plus"></i> Register</a>
       <a href="login.html" class="btn btn-secondary"><i class="fas fa-sign-in-alt"></i> Login</a>
     </div>
   </section>
 
-  <!-- Unified Dashboard Grid -->
-  <section class="container mt-4">
-    <h2 class="text-center gradient-text mb-3">Module Dashboard</h2>
-    <div id="dashboard-message" class="alert alert-warning text-center" style="display:none;">
-      Some modules are restricted based on your role.
-    </div>
-    
-    <div class="grid-3" id="features-grid">
-
-      <!-- React Voting -->
-      <div class="card fade-in" style="animation-delay:0.1s">
-        <div style="font-size:2.5rem">🗳️</div>
-        <h3>Voting App (React)</h3>
-        <p class="text-muted">Live campus polling and results. Runs on port 3001.</p>
-        <a href="http://localhost:3001" target="_blank" class="btn btn-primary btn-sm mt-2">Open Voting App</a>
-      </div>
-
-      <!-- React Leave -->
-      <div class="card fade-in" style="animation-delay:0.2s">
-        <div style="font-size:2.5rem">📝</div>
-        <h3>Leave App (React)</h3>
-        <p class="text-muted">Apply for leaves and track progress. Runs on port 3002.</p>
-        <a href="http://localhost:3002" target="_blank" class="btn btn-primary btn-sm mt-2">Open Leave App</a>
-      </div>
-
-      <!-- Node Food Court -->
-      <div class="card fade-in" style="animation-delay:0.3s">
-        <div style="font-size:2.5rem">🍽️</div>
-        <h3>Food Court (Node+Bootstrap)</h3>
-        <p class="text-muted">Dynamic menu and shopping cart stored in MongoDB.</p>
-        <a href="../bootstrap/navbar.html" class="btn btn-primary btn-sm mt-2">Order Food</a>
-      </div>
-
-      <!-- Angular Students -->
-      <div class="card fade-in admin-only-feature" style="animation-delay:0.4s; display:none;">
-        <div style="font-size:2.5rem">📚</div>
-        <h3>Student Management (Angular)</h3>
-        <p class="text-muted">Full CRUD for student records (Restricted to Faculty/Admin).</p>
-        <a href="../angular/student.html" class="btn btn-success btn-sm mt-2">Manage Students</a>
-      </div>
-
-      <!-- Java Servlet Registration -->
-      <div class="card fade-in admin-only-feature" style="animation-delay:0.5s; display:none;">
-        <div style="font-size:2.5rem">☕</div>
-        <h3>Legacy Reg (Java Servlets)</h3>
-        <p class="text-muted">JDBC MySQL forms for Mobile & Student registration.</p>
-        <a href="http://localhost:8080/SmartCampusJava/register.html" target="_blank" class="btn btn-warning btn-sm mt-2" style="color:#000;">Open Servlet Forms</a>
-      </div>
-
-      <!-- jQuery Ratings -->
-      <div class="card fade-in" style="animation-delay:0.6s">
-        <div style="font-size:2.5rem">⭐</div>
-        <h3>Ratings & Reviews (jQuery)</h3>
-        <p class="text-muted">Interactive star ratings for campus facilities.</p>
-        <a href="../jquery/rating.html" class="btn btn-primary btn-sm mt-2">Rate Now</a>
-      </div>
-
-    </div>
-  </section>
-
   <!-- Live Stats -->
-  <section class="container mt-5 mb-3">
-    <h3 class="text-center text-muted mb-4">Live API Statistics</h3>
+  <section class="container" style="margin-bottom:40px;">
     <div class="grid-4">
-      <div class="card text-center">
-        <div style="font-size:2rem;color:var(--accent-1)" id="stat-students">0</div>
-        <div class="text-muted">Students</div>
+      <div class="card text-center" style="padding:18px;">
+        <div style="font-size:2rem;color:var(--accent-1);font-weight:700;" id="stat-students">—</div>
+        <div class="text-muted" style="font-size:0.8rem;">Students</div>
       </div>
-      <div class="card text-center">
-        <div style="font-size:2rem;color:var(--success)" id="stat-orders">0</div>
-        <div class="text-muted">Orders Today</div>
+      <div class="card text-center" style="padding:18px;">
+        <div style="font-size:2rem;color:var(--success);font-weight:700;" id="stat-events">—</div>
+        <div class="text-muted" style="font-size:0.8rem;">Events</div>
       </div>
-      <div class="card text-center">
-        <div style="font-size:2rem;color:var(--warning)" id="stat-complaints">0</div>
-        <div class="text-muted">Complaints</div>
+      <div class="card text-center" style="padding:18px;">
+        <div style="font-size:2rem;color:var(--warning);font-weight:700;" id="stat-complaints">—</div>
+        <div class="text-muted" style="font-size:0.8rem;">Complaints</div>
       </div>
-      <div class="card text-center">
-        <div style="font-size:2rem;color:var(--accent-3)" id="stat-polls">0</div>
-        <div class="text-muted">Active Polls</div>
+      <div class="card text-center" style="padding:18px;">
+        <div style="font-size:2rem;color:var(--accent-3);font-weight:700;" id="stat-polls">—</div>
+        <div class="text-muted" style="font-size:0.8rem;">Active Polls</div>
       </div>
     </div>
   </section>
 
-  <footer class="text-center p-3 text-muted mt-5" style="border-top:1px solid var(--border-color)">
-    <p>© 2026 Smart Campus Automation Unified. All rights reserved.</p>
+  <!-- Module Dashboard -->
+  <section class="container" style="margin-bottom:60px;">
+    <h2 class="text-center gradient-text" style="margin-bottom:8px;">Module Dashboard</h2>
+    <p class="text-center text-muted" style="margin-bottom:32px;font-size:0.9rem;">All campus services in one place</p>
+
+    <div id="dashboard-message" class="alert alert-warning" style="display:none;">
+      ℹ️ Some modules are restricted to Admin/Faculty. Login with your faculty or admin account to access them.
+    </div>
+
+    <!-- Row 1: Always accessible -->
+    <p class="text-muted" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;font-weight:600;">🌐 Open to Everyone</p>
+    <div class="grid-3" style="margin-bottom:32px;">
+
+      <div class="card module-card fade-in" style="animation-delay:0.05s;" id="card-voting" onclick="openVotingApp()">
+        <span class="module-tag tag-react">React</span>
+        <span class="module-icon">🗳️</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Voting App</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">Live campus polls and elections. Cast votes on open polls.</p>
+        <a id="link-voting" href="http://localhost:3001" target="_blank" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Open Voting App →</a>
+      </div>
+
+      <div class="card module-card fade-in" style="animation-delay:0.1s;" id="card-leave" onclick="openLeaveApp()">
+        <span class="module-tag tag-react">React</span>
+        <span class="module-icon">📝</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Leave Management</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">Apply for leave and track status of your applications.</p>
+        <a id="link-leave" href="http://localhost:3002" target="_blank" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Open Leave App →</a>
+      </div>
+
+      <div class="card module-card fade-in" style="animation-delay:0.15s;" onclick="location.href='events.html'">
+        <span class="module-tag tag-node">Node.js</span>
+        <span class="module-icon">📅</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Campus Events</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">Browse upcoming events, workshops, and register your spot.</p>
+        <a href="events.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">View Events →</a>
+      </div>
+
+      <div class="card module-card fade-in" style="animation-delay:0.2s;" onclick="location.href='complaints.html'">
+        <span class="module-tag tag-node">Node.js</span>
+        <span class="module-icon">📢</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Complaint Box</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">File and track campus complaints — food, hostel, academics.</p>
+        <a href="complaints.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">File Complaint →</a>
+      </div>
+
+      <div class="card module-card fade-in" style="animation-delay:0.25s;" onclick="location.href='rooms.html'">
+        <span class="module-tag tag-node">Node.js</span>
+        <span class="module-icon">🏫</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Room Booking</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">Browse and book seminar halls, labs, and conference rooms.</p>
+        <a href="rooms.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Book a Room →</a>
+      </div>
+
+      <div class="card module-card fade-in" style="animation-delay:0.3s;" onclick="location.href='lostfound.html'">
+        <span class="module-tag tag-node">Node.js</span>
+        <span class="module-icon">🔍</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Lost & Found</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">Report lost items or browse found items on campus.</p>
+        <a href="lostfound.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Browse Items →</a>
+      </div>
+
+      <div class="card module-card fade-in" style="animation-delay:0.35s;" onclick="location.href='../bootstrap/navbar.html'">
+        <span class="module-tag tag-bootstrap">Bootstrap</span>
+        <span class="module-icon">🍽️</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Food Court</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">Browse canteen menu and place food orders.</p>
+        <a href="../bootstrap/navbar.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Order Food →</a>
+      </div>
+
+      <div class="card module-card fade-in" style="animation-delay:0.4s;" onclick="location.href='../jquery/rating.html'">
+        <span class="module-tag tag-jquery">jQuery</span>
+        <span class="module-icon">⭐</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Ratings & Reviews</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">Rate campus facilities: canteen, library, sports, hostel.</p>
+        <a href="../jquery/rating.html" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Rate Now →</a>
+      </div>
+
+      <div class="card module-card fade-in" style="animation-delay:0.45s;" onclick="location.href='http://localhost:3000'">
+        <span class="module-tag tag-node">Node.js API</span>
+        <span class="module-icon">🚀</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Backend Dashboard</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">View the EJS-rendered server dashboard and food menu.</p>
+        <a href="http://localhost:3000" target="_blank" class="btn btn-secondary btn-sm" onclick="event.stopPropagation()">Open Dashboard →</a>
+      </div>
+    </div>
+
+    <!-- Row 2: Admin/Faculty only -->
+    <p class="text-muted" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;font-weight:600;">🔒 Faculty & Admin Only</p>
+    <div class="grid-3">
+      <div class="card module-card admin-only-feature fade-in" style="animation-delay:0.5s;display:none;" onclick="location.href='../angular/student.html'">
+        <span class="module-tag tag-angular">Angular</span>
+        <span class="module-icon">📚</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Student Management</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">View, add, edit and delete student records. Full CRUD operations.</p>
+        <a href="../angular/student.html" class="btn btn-success btn-sm" onclick="event.stopPropagation()">Manage Students →</a>
+      </div>
+
+      <div class="card module-card admin-only-feature fade-in" style="animation-delay:0.55s;display:none;" onclick="location.href='http://localhost:8080/SmartCampusJava/register.html'">
+        <span class="module-tag tag-java">Java Servlet</span>
+        <span class="module-icon">☕</span>
+        <h3 style="font-size:1rem;margin-bottom:6px;">Java Registration</h3>
+        <p class="text-muted" style="font-size:0.83rem;margin-bottom:16px;">JDBC + MySQL-powered legacy registration for mobile & students.</p>
+        <a href="http://localhost:8080/SmartCampusJava/register.html" target="_blank" class="btn btn-sm" style="background:linear-gradient(135deg,#f58231,#e74c3c);color:#fff;" onclick="event.stopPropagation()">Open Servlet →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center" style="padding:24px;border-top:1px solid var(--border-color);color:var(--text-muted);font-size:0.85rem;">
+    © 2026 Smart Campus Automation · Node.js · React · Angular · Bootstrap · jQuery · Java
   </footer>
 
   <script src="../js/main.js"></script>
+  <script>
+    function openVotingApp() {
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+      window.open(isLocal ? 'http://localhost:3001' : '/voting/', '_blank');
+    }
+
+    function openLeaveApp() {
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+      window.open(isLocal ? 'http://localhost:3002' : '/leave/', '_blank');
+    }
+
+    // Adapt link targets for cloud hosting
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+    if (!isLocal) {
+      const lv = document.getElementById('link-voting');
+      if (lv) lv.href = '/voting/';
+      const ll = document.getElementById('link-leave');
+      if (ll) ll.href = '/leave/';
+      const lb = document.getElementById('link-backend');
+      if (lb) lb.href = '/api/food/menu';
+    }
+
+    // Dynamic loadStats
+    async function loadStats() {
+      try {
+        const api = isLocal ? 'http://localhost:3000/api' : '/api';
+        const [sRes, eRes, cRes, vRes] = await Promise.allSettled([
+          fetch(`${api}/students`),
+          fetch(`${api}/events`),
+          fetch(`${api}/complaints`),
+          fetch(`${api}/votes`),
+        ]);
+        const students   = sRes.status==='fulfilled' ? await sRes.value.json() : [];
+        const events     = eRes.status==='fulfilled' ? await eRes.value.json() : [];
+        const complaints = cRes.status==='fulfilled' ? await cRes.value.json() : [];
+        const polls      = vRes.status==='fulfilled' ? await vRes.value.json() : [];
+        function anim(id, n) {
+          const el = document.getElementById(id); if(!el) return;
+          let i=0; const step=Math.max(1,Math.ceil(n/30));
+          const t=setInterval(()=>{i+=step;if(i>=n){i=n;clearInterval(t);}el.textContent=i;},30);
+        }
+        anim('stat-students',   Array.isArray(students)?students.length:0);
+        anim('stat-events',     Array.isArray(events)?events.length:0);
+        anim('stat-complaints', Array.isArray(complaints)?complaints.length:0);
+        anim('stat-polls',      Array.isArray(polls)?polls.length:0);
+      } catch(e) {}
+    }
+    loadStats();
+  </script>
 </body>
 </html>

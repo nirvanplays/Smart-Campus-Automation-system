@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const LostFoundItem = require('../models/LostFoundItem');
+const auth = require('../middleware/authMiddleware');
+const authorize = require('../middleware/roleMiddleware');
 
-// GET all items
+// GET all items — PUBLIC
 router.get('/', async (req, res) => {
   try {
     const filter = {};
@@ -14,7 +16,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST report item
+// POST report an item — PUBLIC (any user can report)
 router.post('/', async (req, res) => {
   try {
     const item = new LostFoundItem(req.body);
@@ -25,8 +27,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT update status
-router.put('/:id/status', async (req, res) => {
+// PUT update status — admin and faculty only (requires login)
+router.put('/:id/status', auth, authorize('admin', 'faculty'), async (req, res) => {
   try {
     const { status } = req.body;
     const item = await LostFoundItem.findByIdAndUpdate(
@@ -38,6 +40,17 @@ router.put('/:id/status', async (req, res) => {
     res.json(item);
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// DELETE item — admin only (requires login)
+router.delete('/:id', auth, authorize('admin'), async (req, res) => {
+  try {
+    const item = await LostFoundItem.findByIdAndDelete(req.params.id);
+    if (!item) return res.status(404).json({ error: 'Item not found' });
+    res.json({ message: 'Item deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 

@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const Complaint = require('../models/Complaint');
+const auth = require('../middleware/authMiddleware');
+const authorize = require('../middleware/roleMiddleware');
 
-// GET all complaints
+// GET all complaints — PUBLIC
 router.get('/', async (req, res) => {
   try {
     const complaints = await Complaint.find().sort({ createdAt: -1 });
@@ -12,7 +14,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST create complaint
+// POST create complaint — PUBLIC (any user can file)
 router.post('/', async (req, res) => {
   try {
     const complaint = new Complaint(req.body);
@@ -23,8 +25,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT update complaint status
-router.put('/:id', async (req, res) => {
+// PUT update complaint status — admin and faculty only (requires login)
+router.put('/:id', auth, authorize('admin', 'faculty'), async (req, res) => {
   try {
     const complaint = await Complaint.findByIdAndUpdate(
       req.params.id,
@@ -38,8 +40,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE complaint
-router.delete('/:id', async (req, res) => {
+// DELETE complaint — admin only (requires login)
+router.delete('/:id', auth, authorize('admin'), async (req, res) => {
   try {
     const complaint = await Complaint.findByIdAndDelete(req.params.id);
     if (!complaint) return res.status(404).json({ error: 'Complaint not found' });

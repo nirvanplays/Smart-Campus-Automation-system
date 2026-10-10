@@ -1,16 +1,20 @@
 # Node.js dependencies
 node_modules/
+**/node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .npm
+.cache/
+**/.cache/
 
 # Environment variables
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
 
 # Java compiled output
 backend-java/web/WEB-INF/classes/
@@ -22,6 +26,8 @@ backend-java/web/WEB-INF/lib/*.jar
 # React build output
 frontend/react/voting-app/build/
 frontend/react/leave-app/build/
+build/
+dist/
 
 # OS files
 .DS_Store

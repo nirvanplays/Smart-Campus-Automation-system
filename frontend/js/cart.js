@@ -104,7 +104,11 @@ const Cart = {
         quantity: item.quantity
       }));
 
-      const res = await fetch('http://localhost:3000/api/food/orders', {
+      const apiEndpoint = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
+        ? 'http://localhost:3000/api/food/orders'
+        : '/api/food/orders';
+
+      const res = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items: sanitizedItems })

@@ -61,9 +61,13 @@ $(document).ready(function () {
       return;
     }
 
+    const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
+      ? 'http://localhost:3000/api/complaints'
+      : '/api/complaints';
+
     // Try to POST to backend
     $.ajax({
-      url: 'http://localhost:3000/api/complaints',
+      url: apiUrl,
       method: 'POST',
       contentType: 'application/json',
       data: JSON.stringify({

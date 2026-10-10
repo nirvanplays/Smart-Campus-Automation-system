@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Booking — Smart Campus</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">🎓 Smart Campus</div>
+    <ul class="navbar-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="complaints.html">Complaints</a></li>
+      <li><a href="rooms.html" style="color:var(--accent-1)">Rooms</a></li>
+      <li><a href="lostfound.html">Lost & Found</a></li>
+    </ul>
+  </nav>
+
+  <div class="container" style="padding-top:40px;padding-bottom:60px;">
+    <div style="margin-bottom:32px;">
+      <h1 class="gradient-text" style="margin-bottom:4px;">🏫 Room Booking</h1>
+      <p class="text-muted">Browse available rooms and make a booking</p>
+    </div>
+
+    <!-- Rooms Grid -->
+    <h2 style="font-size:1.3rem;margin-bottom:16px;color:var(--text-secondary);">Available Rooms</h2>
+    <div id="loadingRooms" class="text-center" style="padding:40px;"><div class="spinner" style="margin:0 auto 12px;"></div><p class="text-muted">Loading rooms...</p></div>
+    <div id="roomsGrid" class="grid-3" style="margin-bottom:48px;display:none;"></div>
+
+    <!-- Booking Form -->
+    <div class="card" style="max-width:640px;margin:0 auto;">
+      <h3 style="margin-bottom:24px;">📋 Make a Booking</h3>
+      <div class="form-group">
+        <label>Select Room *</label>
+        <select id="bRoom" class="form-control"><option value="">Loading rooms...</option></select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" id="bDate" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Student ID *</label>
+          <input type="text" id="bStudentId" class="form-control" placeholder="e.g. CS2021001">
+        </div>
+        <div class="form-group">
+          <label>Start Time *</label>
+          <input type="time" id="bStart" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>End Time *</label>
+          <input type="time" id="bEnd" class="form-control">
+        </div>
+      </div>
+      <button onclick="makeBooking()" class="btn btn-primary" style="width:100%;">Confirm Booking</button>
+      <div id="bMsg" style="display:none;margin-top:12px;"></div>
+    </div>
+
+    <!-- Bookings List -->
+    <div style="margin-top:48px;">
+      <h2 style="font-size:1.3rem;margin-bottom:16px;color:var(--text-secondary);">📋 All Bookings</h2>
+      <div id="loadingBookings" class="text-center" style="padding:24px;"><div class="spinner" style="margin:0 auto 10px;"></div><p class="text-muted">Loading bookings...</p></div>
+      <div id="bookingsList" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
+      ? 'http://localhost:3000/api'
+      : '/api';
+    let rooms = [];
+
+    async function loadRooms() {
+      try {
+        const r = await fetch(`${API}/rooms`);
+        rooms = await r.json();
+        document.getElementById('loadingRooms').style.display = 'none';
+        document.getElementById('roomsGrid').style.display = 'grid';
+
+        const sel = document.getElementById('bRoom');
+        sel.innerHTML = '<option value="">Select a room</option>' + rooms.map(r=>`<option value="${r._id}">${r.roomName} (Cap: ${r.capacity})</option>`).join('');
+
+        document.getElementById('roomsGrid').innerHTML = rooms.map(r => `
+          <div class="card fade-in">
+            <div style="font-size:2rem;margin-bottom:8px;">🏛️</div>
+            <h3 style="font-size:1rem;margin-bottom:6px;">${r.roomName}</h3>
+            <p class="text-muted" style="font-size:0.83rem;margin-bottom:12px;">📍 ${r.location}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <span style="background:rgba(0,200,151,0.1);color:var(--success);padding:4px 10px;border-radius:12px;font-size:0.78rem;">👥 ${r.capacity} seats</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${(r.amenities||[]).map(a=>`<span style="background:var(--bg-secondary);color:var(--text-secondary);padding:3px 8px;border-radius:8px;font-size:0.75rem;">✓ ${a}</span>`).join('')}
+            </div>
+            <button onclick="document.getElementById('bRoom').value='${r._id}';document.getElementById('bStudentId').focus();" class="btn btn-primary btn-sm" style="margin-top:14px;width:100%;">Book This Room</button>
+          </div>`).join('');
+      } catch(e) {
+        document.getElementById('loadingRooms').innerHTML = '<p class="text-muted">⚠️ Could not load rooms. Check backend.</p>';
+      }
+    }
+
+    async function loadBookings() {
+      try {
+        const r = await fetch(`${API}/bookings`);
+        const bookings = await r.json();
+        document.getElementById('loadingBookings').style.display = 'none';
+        document.getElementById('bookingsList').style.display = 'block';
+        if (!bookings.length) { document.getElementById('bookingsList').innerHTML = '<div class="card text-center" style="padding:30px;"><p class="text-muted">No bookings yet.</p></div>'; return; }
+        document.getElementById('bookingsList').innerHTML = `
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Room</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+              <tbody>${bookings.map(b => `
+                <tr>
+                  <td>${b.roomId?.roomName || 'N/A'}</td>
+                  <td>${new Date(b.date).toLocaleDateString('en-IN')}</td>
+                  <td>${b.startTime} – ${b.endTime}</td>
+                  <td>${b.status==='Confirmed' ? '<span class="badge badge-success">Confirmed</span>' : '<span class="badge badge-danger">Cancelled</span>'}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } catch(e) {}
+    }
+
+    async function makeBooking() {
+      const roomId = document.getElementById('bRoom').value;
+      const date   = document.getElementById('bDate').value;
+      const studentId = document.getElementById('bStudentId').value.trim();
+      const startTime = document.getElementById('bStart').value;
+      const endTime   = document.getElementById('bEnd').value;
+      const msg = document.getElementById('bMsg');
+
+      if (!roomId || !date || !studentId || !startTime || !endTime) {
+        msg.style.display='block'; msg.className='alert alert-danger'; msg.textContent='⚠️ All fields required.'; return;
+      }
+
+      // Find student _id from rollNo
+      try {
+        const sRes = await fetch(`${API}/students`);
+        const students = await sRes.json();
+        const student = students.find(s => s.rollNo === studentId || s.email === studentId);
+        if (!student) throw new Error('Student not found. Use Roll No (e.g. CS2021001).');
+
+        const r = await fetch(`${API}/bookings`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ roomId, userId: student._id, date, startTime, endTime }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        msg.style.display='block'; msg.className='alert alert-success'; msg.textContent='✅ Room booked successfully!';
+        ['bDate','bStudentId','bStart','bEnd'].forEach(id=>document.getElementById(id).value='');
+        document.getElementById('bRoom').value='';
+        setTimeout(loadBookings, 800);
+      } catch(e) { msg.style.display='block'; msg.className='alert alert-danger'; msg.textContent='❌ ' + e.message; }
+    }
+
+    // Set min date to today
+    document.getElementById('bDate').min = new Date().toISOString().split('T')[0];
+    loadRooms();
+    loadBookings();
+  </script>
+</body>
+</html>

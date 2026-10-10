@@ -2,19 +2,23 @@ import React, { useState, useEffect } from 'react';
 import LeaveForm from './LeaveForm';
 import LeaveStatus from './LeaveStatus';
 
+const API_BASE = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+  ? 'http://localhost:3000/api'
+  : '/api';
+
 function App() {
   const [activeTab, setActiveTab] = useState('form');
   const [leaves, setLeaves] = useState([]);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/leaves')
+    fetch(`${API_BASE}/leaves`)
       .then(res => res.json())
       .then(data => setLeaves(Array.isArray(data) ? data : []))
       .catch(err => console.error("Failed to fetch leaves", err));
   }, [activeTab]);
 
   const submitLeave = (newLeave) => {
-    fetch('http://localhost:3000/api/leaves', {
+    fetch(`${API_BASE}/leaves`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newLeave)

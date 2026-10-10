@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import Vote from './Vote';
 import Result from './Result';
 
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+  ? 'http://localhost:3000/api'
+  : '/api';
 
 function App() {
   const [polls, setPolls] = useState([]);

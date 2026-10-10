@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Events — Smart Campus</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">🎓 Smart Campus</div>
+    <ul class="navbar-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="events.html" style="color:var(--accent-1)">Events</a></li>
+      <li><a href="complaints.html">Complaints</a></li>
+      <li><a href="rooms.html">Rooms</a></li>
+      <li><a href="lostfound.html">Lost & Found</a></li>
+    </ul>
+  </nav>
+
+  <div class="container" style="padding-top:40px; padding-bottom:60px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:32px; flex-wrap:wrap; gap:16px;">
+      <div>
+        <h1 class="gradient-text" style="margin-bottom:4px;">📅 Campus Events</h1>
+        <p class="text-muted">Browse, register for upcoming events and workshops</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" id="searchInput" class="form-control" placeholder="🔍 Search events..." style="width:220px;">
+        <select id="filterCategory" class="form-control" style="width:160px;">
+          <option value="">All Categories</option>
+          <option value="Academic">Academic</option>
+          <option value="Cultural">Cultural</option>
+          <option value="Workshop">Workshop</option>
+          <option value="Networking">Networking</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="grid-4" style="margin-bottom:32px;">
+      <div class="card text-center" style="padding:16px;">
+        <div style="font-size:2rem;color:var(--accent-1);" id="totalEvents">0</div>
+        <div class="text-muted" style="font-size:0.85rem;">Total Events</div>
+      </div>
+      <div class="card text-center" style="padding:16px;">
+        <div style="font-size:2rem;color:var(--success);" id="upcomingCount">0</div>
+        <div class="text-muted" style="font-size:0.85rem;">Upcoming</div>
+      </div>
+      <div class="card text-center" style="padding:16px;">
+        <div style="font-size:2rem;color:var(--warning);" id="totalSeats">0</div>
+        <div class="text-muted" style="font-size:0.85rem;">Total Seats</div>
+      </div>
+      <div class="card text-center" style="padding:16px;">
+        <div style="font-size:2rem;color:var(--accent-3);" id="registeredCount">0</div>
+        <div class="text-muted" style="font-size:0.85rem;">Registrations</div>
+      </div>
+    </div>
+
+    <div id="loading" class="text-center" style="padding:60px;">
+      <div class="spinner" style="margin:0 auto 16px;"></div>
+      <p class="text-muted">Loading events...</p>
+    </div>
+
+    <div id="eventsGrid" class="grid-3" style="display:none;"></div>
+    <div id="noEvents" style="display:none;" class="text-center" style="padding:60px;">
+      <div style="font-size:4rem;margin-bottom:16px;">📭</div>
+      <p class="text-muted">No events found.</p>
+    </div>
+  </div>
+
+  <script>
+    const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
+      ? 'http://localhost:3000/api'
+      : '/api';
+    let allEvents = [];
+
+    const catColors = {
+      Academic:    { bg: 'rgba(233,69,96,0.15)',    color: 'var(--accent-1)' },
+      Cultural:    { bg: 'rgba(83,52,131,0.2)',      color: '#a06cd5' },
+      Workshop:    { bg: 'rgba(0,200,151,0.15)',     color: 'var(--success)' },
+      Networking:  { bg: 'rgba(245,166,35,0.15)',    color: 'var(--warning)' },
+    };
+    const catIcons = { Academic:'🎓', Cultural:'🎭', Workshop:'🔧', Networking:'🤝' };
+
+    function formatDate(d) {
+      return new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+    }
+
+    function renderEvents(events) {
+      const grid = document.getElementById('eventsGrid');
+      const noEvents = document.getElementById('noEvents');
+      if (!events.length) { grid.style.display='none'; noEvents.style.display='block'; return; }
+      noEvents.style.display='none';
+      grid.style.display='grid';
+      const today = new Date();
+      grid.innerHTML = events.map(e => {
+        const isPast = new Date(e.date) < today;
+        const cat = e.category || 'Academic';
+        const style = catColors[cat] || catColors['Academic'];
+        const icon = catIcons[cat] || '📅';
+        const registered = (e.registeredStudents || []).length;
+        const spotsLeft = e.capacity ? e.capacity - registered : '∞';
+        return `
+        <div class="card fade-in" style="position:relative;overflow:hidden;">
+          <div style="position:absolute;top:12px;right:12px;background:${style.bg};color:${style.color};padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">${icon} ${cat}</div>
+          ${isPast ? '<div style="position:absolute;top:12px;left:12px;background:rgba(100,100,100,0.3);color:#888;padding:4px 10px;border-radius:20px;font-size:0.72rem;font-weight:600;">PAST</div>' : ''}
+          <div style="margin-top:8px;">
+            <h3 style="font-size:1.1rem;margin-bottom:8px;padding-right:80px;">${e.title}</h3>
+            <p class="text-muted" style="font-size:0.85rem;margin-bottom:16px;line-height:1.5;">${e.description}</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+              <div style="background:var(--bg-secondary);padding:8px 12px;border-radius:8px;">
+                <div class="text-muted" style="font-size:0.72rem;">📆 DATE</div>
+                <div style="font-size:0.85rem;font-weight:600;">${formatDate(e.date)}</div>
+              </div>
+              <div style="background:var(--bg-secondary);padding:8px 12px;border-radius:8px;">
+                <div class="text-muted" style="font-size:0.72rem;">📍 VENUE</div>
+                <div style="font-size:0.85rem;font-weight:600;">${e.location}</div>
+              </div>
+              <div style="background:var(--bg-secondary);padding:8px 12px;border-radius:8px;">
+                <div class="text-muted" style="font-size:0.72rem;">👤 ORGANIZER</div>
+                <div style="font-size:0.85rem;font-weight:600;">${e.organizer}</div>
+              </div>
+              <div style="background:var(--bg-secondary);padding:8px 12px;border-radius:8px;">
+                <div class="text-muted" style="font-size:0.72rem;">🎟️ SPOTS LEFT</div>
+                <div style="font-size:0.85rem;font-weight:600;color:${spotsLeft === 0 ? 'var(--danger)' : 'var(--success)'};">${spotsLeft}</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="text-muted" style="font-size:0.8rem;">👥 ${registered} registered</span>
+              ${!isPast && spotsLeft !== 0 ? `<button onclick="registerForEvent('${e._id}',this)" class="btn btn-primary btn-sm">Register →</button>` : `<span class="badge badge-warning">${isPast ? 'Event Over' : 'Full'}</span>`}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function registerForEvent(id, btn) {
+      const studentId = prompt('Enter your Student ID to register:');
+      if (!studentId) return;
+      btn.disabled = true; btn.textContent = 'Registering...';
+      try {
+        const r = await fetch(`${API}/events/${id}/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({studentId}) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        btn.textContent = '✅ Registered!'; btn.style.background = 'var(--success)';
+      } catch(e) { alert('Error: ' + e.message); btn.disabled=false; btn.textContent='Register →'; }
+    }
+
+    function filterEvents() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const cat = document.getElementById('filterCategory').value;
+      const filtered = allEvents.filter(e =>
+        (!q || e.title.toLowerCase().includes(q) || e.location.toLowerCase().includes(q) || e.organizer.toLowerCase().includes(q)) &&
+        (!cat || (e.category || '').includes(cat))
+      );
+      renderEvents(filtered);
+    }
+
+    async function loadEvents() {
+      try {
+        const res = await fetch(`${API}/events`);
+        allEvents = await res.json();
+        document.getElementById('loading').style.display = 'none';
+
+        const today = new Date();
+        const upcoming = allEvents.filter(e => new Date(e.date) >= today);
+        const totalSeats = allEvents.reduce((s,e) => s + (e.capacity||0), 0);
+        const totalReg = allEvents.reduce((s,e) => s + (e.registeredStudents||[]).length, 0);
+        document.getElementById('totalEvents').textContent = allEvents.length;
+        document.getElementById('upcomingCount').textContent = upcoming.length;
+        document.getElementById('totalSeats').textContent = totalSeats;
+        document.getElementById('registeredCount').textContent = totalReg;
+
+        renderEvents(allEvents);
+      } catch(e) {
+        document.getElementById('loading').innerHTML = '<p class="text-muted">⚠️ Could not connect to backend. Make sure Node.js server is running on port 3000.</p>';
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', filterEvents);
+    document.getElementById('filterCategory').addEventListener('change', filterEvents);
+    loadEvents();
+  </script>
+</body>
+</html>

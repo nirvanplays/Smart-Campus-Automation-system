@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/voting/(.*)", "destination": "/frontend/react/voting-app/build/$1" },
+    { "source": "/voting", "destination": "/frontend/react/voting-app/build/index.html" },
+    { "source": "/leave/(.*)", "destination": "/frontend/react/leave-app/build/$1" },
+    { "source": "/leave", "destination": "/frontend/react/leave-app/build/index.html" }
+  ]
+}

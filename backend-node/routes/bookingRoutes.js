@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const Booking = require('../models/Booking');
+const auth = require('../middleware/authMiddleware');
+const authorize = require('../middleware/roleMiddleware');
 
-// GET all bookings
+// GET all bookings — PUBLIC
 router.get('/', async (req, res) => {
   try {
     const filter = {};
@@ -15,7 +17,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST create booking
+// POST create booking — PUBLIC (rooms page submits without auth)
 router.post('/', async (req, res) => {
   try {
     const booking = new Booking(req.body);
@@ -26,8 +28,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT cancel booking
-router.put('/:id/cancel', async (req, res) => {
+// PUT cancel booking — admin only (requires login)
+router.put('/:id/cancel', auth, authorize('admin'), async (req, res) => {
   try {
     const booking = await Booking.findByIdAndUpdate(
       req.params.id,
@@ -38,6 +40,17 @@ router.put('/:id/cancel', async (req, res) => {
     res.json(booking);
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// DELETE booking — admin only
+router.delete('/:id', auth, authorize('admin'), async (req, res) => {
+  try {
+    const booking = await Booking.findByIdAndDelete(req.params.id);
+    if (!booking) return res.status(404).json({ error: 'Booking not found' });
+    res.json({ message: 'Booking deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 

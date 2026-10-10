@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complaints — Smart Campus</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">🎓 Smart Campus</div>
+    <ul class="navbar-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="complaints.html" style="color:var(--accent-1)">Complaints</a></li>
+      <li><a href="rooms.html">Rooms</a></li>
+      <li><a href="lostfound.html">Lost & Found</a></li>
+    </ul>
+  </nav>
+
+  <div class="container" style="padding-top:40px;padding-bottom:60px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px;">
+      <div>
+        <h1 class="gradient-text" style="margin-bottom:4px;">📢 Complaint Box</h1>
+        <p class="text-muted">Submit and track your complaints</p>
+      </div>
+      <button onclick="toggleForm()" class="btn btn-primary" id="toggleBtn">+ File a Complaint</button>
+    </div>
+
+    <!-- Submit Form -->
+    <div id="complaintForm" style="display:none;margin-bottom:32px;">
+      <div class="card">
+        <h3 style="margin-bottom:20px;">📝 New Complaint</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Your Name *</label>
+            <input type="text" id="cName" class="form-control" placeholder="Full name">
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="cCategory" class="form-control">
+              <option value="">Select category</option>
+              <option value="food">🍽️ Food</option>
+              <option value="hostel">🏠 Hostel</option>
+              <option value="academics">📚 Academics</option>
+              <option value="transport">🚌 Transport</option>
+              <option value="other">⚙️ Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Subject *</label>
+          <input type="text" id="cSubject" class="form-control" placeholder="Brief subject of complaint">
+        </div>
+        <div class="form-group">
+          <label>Description *</label>
+          <textarea id="cDescription" class="form-control" rows="4" placeholder="Describe your complaint in detail..."></textarea>
+        </div>
+        <div style="display:flex;gap:12px;">
+          <button onclick="submitComplaint()" class="btn btn-primary">Submit Complaint</button>
+          <button onclick="toggleForm()" class="btn btn-secondary">Cancel</button>
+        </div>
+        <div id="cMsg" style="margin-top:12px;display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid-4" style="margin-bottom:28px;">
+      <div class="card text-center" style="padding:16px;"><div style="font-size:1.8rem;color:var(--accent-1);" id="cTotal">0</div><div class="text-muted" style="font-size:0.8rem;">Total</div></div>
+      <div class="card text-center" style="padding:16px;"><div style="font-size:1.8rem;color:var(--warning);" id="cOpen">0</div><div class="text-muted" style="font-size:0.8rem;">Open</div></div>
+      <div class="card text-center" style="padding:16px;"><div style="font-size:1.8rem;color:var(--accent-3);" id="cProgress">0</div><div class="text-muted" style="font-size:0.8rem;">In Progress</div></div>
+      <div class="card text-center" style="padding:16px;"><div style="font-size:1.8rem;color:var(--success);" id="cResolved">0</div><div class="text-muted" style="font-size:0.8rem;">Resolved</div></div>
+    </div>
+
+    <!-- Filter -->
+    <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+      <select id="filterStatus" class="form-control" style="width:160px;" onchange="filterComplaints()">
+        <option value="">All Status</option>
+        <option value="open">Open</option>
+        <option value="in-progress">In Progress</option>
+        <option value="resolved">Resolved</option>
+        <option value="closed">Closed</option>
+      </select>
+      <select id="filterCat" class="form-control" style="width:160px;" onchange="filterComplaints()">
+        <option value="">All Categories</option>
+        <option value="food">Food</option>
+        <option value="hostel">Hostel</option>
+        <option value="academics">Academics</option>
+        <option value="transport">Transport</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div id="loadingC" class="text-center" style="padding:40px;"><div class="spinner" style="margin:0 auto 12px;"></div><p class="text-muted">Loading complaints...</p></div>
+    <div id="complaintsList" style="display:none;"></div>
+  </div>
+
+  <script>
+    const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
+      ? 'http://localhost:3000/api'
+      : '/api';
+    let allComplaints = [];
+
+    const statusBadge = {
+      'open':        '<span class="badge badge-danger">Open</span>',
+      'in-progress': '<span class="badge badge-warning">In Progress</span>',
+      'resolved':    '<span class="badge badge-success">Resolved</span>',
+      'closed':      '<span style="background:rgba(100,100,100,0.2);color:#888;padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:600;">Closed</span>',
+    };
+    const catIcon = { food:'🍽️', hostel:'🏠', academics:'📚', transport:'🚌', other:'⚙️' };
+
+    function toggleForm() {
+      const form = document.getElementById('complaintForm');
+      const btn = document.getElementById('toggleBtn');
+      const visible = form.style.display !== 'none';
+      form.style.display = visible ? 'none' : 'block';
+      btn.textContent = visible ? '+ File a Complaint' : '✕ Cancel';
+    }
+
+    function filterComplaints() {
+      const status = document.getElementById('filterStatus').value;
+      const cat    = document.getElementById('filterCat').value;
+      const filtered = allComplaints.filter(c =>
+        (!status || c.status === status) && (!cat || c.category === cat)
+      );
+      renderComplaints(filtered);
+    }
+
+    function renderComplaints(list) {
+      const el = document.getElementById('complaintsList');
+      if (!list.length) { el.innerHTML = '<div class="card text-center" style="padding:40px;"><p class="text-muted">No complaints found.</p></div>'; return; }
+      el.innerHTML = list.map(c => `
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+            <div>
+              <span style="font-size:1.2rem;margin-right:8px;">${catIcon[c.category]||'⚙️'}</span>
+              <strong style="font-size:1rem;">${c.subject}</strong>
+              <span style="margin-left:8px;background:rgba(255,255,255,0.05);color:var(--text-muted);padding:2px 8px;border-radius:12px;font-size:0.75rem;text-transform:capitalize;">${c.category}</span>
+            </div>
+            <div>${statusBadge[c.status] || ''}</div>
+          </div>
+          <p style="margin-top:10px;color:var(--text-secondary);font-size:0.88rem;line-height:1.6;">${c.description}</p>
+          <div style="margin-top:10px;color:var(--text-muted);font-size:0.78rem;">Filed on ${new Date(c.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</div>
+        </div>`).join('');
+    }
+
+    async function submitComplaint() {
+      const name = document.getElementById('cName').value.trim();
+      const category = document.getElementById('cCategory').value;
+      const subject = document.getElementById('cSubject').value.trim();
+      const description = document.getElementById('cDescription').value.trim();
+      const msg = document.getElementById('cMsg');
+
+      if (!name || !category || !subject || !description) {
+        msg.style.display='block'; msg.className='alert alert-danger'; msg.textContent='⚠️ All fields are required.'; return;
+      }
+      try {
+        const r = await fetch(`${API}/complaints`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({subject, description, category}) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        msg.style.display='block'; msg.className='alert alert-success'; msg.textContent='✅ Complaint submitted successfully!';
+        ['cName','cSubject','cDescription'].forEach(id => document.getElementById(id).value='');
+        document.getElementById('cCategory').value='';
+        setTimeout(() => { loadComplaints(); }, 1000);
+      } catch(e) { msg.style.display='block'; msg.className='alert alert-danger'; msg.textContent='❌ Error: ' + e.message; }
+    }
+
+    async function loadComplaints() {
+      try {
+        const r = await fetch(`${API}/complaints`);
+        allComplaints = await r.json();
+        document.getElementById('loadingC').style.display='none';
+        document.getElementById('complaintsList').style.display='block';
+        document.getElementById('cTotal').textContent = allComplaints.length;
+        document.getElementById('cOpen').textContent = allComplaints.filter(c=>c.status==='open').length;
+        document.getElementById('cProgress').textContent = allComplaints.filter(c=>c.status==='in-progress').length;
+        document.getElementById('cResolved').textContent = allComplaints.filter(c=>c.status==='resolved').length;
+        renderComplaints(allComplaints);
+      } catch(e) {
+        document.getElementById('loadingC').innerHTML = '<p class="text-muted">⚠️ Backend not reachable. Is the Node server running?</p>';
+      }
+    }
+    loadComplaints();
+  </script>
+</body>
+</html>

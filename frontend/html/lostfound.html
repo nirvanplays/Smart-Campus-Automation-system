@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost & Found — Smart Campus</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">🎓 Smart Campus</div>
+    <ul class="navbar-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="complaints.html">Complaints</a></li>
+      <li><a href="rooms.html">Rooms</a></li>
+      <li><a href="lostfound.html" style="color:var(--accent-1)">Lost & Found</a></li>
+    </ul>
+  </nav>
+
+  <div class="container" style="padding-top:40px;padding-bottom:60px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px;">
+      <div>
+        <h1 class="gradient-text" style="margin-bottom:4px;">🔍 Lost & Found</h1>
+        <p class="text-muted">Report lost items or claim found ones</p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="showTab('lost')" class="btn btn-primary btn-sm" id="tab-lost">📦 Report Lost</button>
+        <button onclick="showTab('found')" class="btn btn-secondary btn-sm" id="tab-found">🎁 Report Found</button>
+      </div>
+    </div>
+
+    <!-- Report Form -->
+    <div id="reportForm" class="card" style="max-width:600px;margin:0 auto 40px;">
+      <h3 id="formTitle" style="margin-bottom:20px;">📦 Report a Lost Item</h3>
+      <input type="hidden" id="itemType" value="Lost">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Item Name *</label>
+          <input type="text" id="iName" class="form-control" placeholder="e.g. Blue Backpack">
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="iCategory" class="form-control">
+            <option value="">Select...</option>
+            <option value="Bags">👜 Bags</option>
+            <option value="Electronics">📱 Electronics</option>
+            <option value="Documents">📄 Documents</option>
+            <option value="Personal">🧴 Personal</option>
+            <option value="Clothing">👕 Clothing</option>
+            <option value="Other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea id="iDescription" class="form-control" rows="3" placeholder="Describe the item in detail..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Your Name *</label>
+          <input type="text" id="iReporter" class="form-control" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label>Contact (Email/Phone) *</label>
+          <input type="text" id="iContact" class="form-control" placeholder="your@email.com">
+        </div>
+      </div>
+      <button onclick="submitItem()" class="btn btn-primary" style="width:100%;">Submit Report</button>
+      <div id="iMsg" style="display:none;margin-top:12px;"></div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+      <button onclick="filterItems('all')" class="btn btn-secondary btn-sm" id="f-all" style="border:1px solid var(--accent-1);color:var(--accent-1);">All</button>
+      <button onclick="filterItems('Lost')" class="btn btn-secondary btn-sm" id="f-Lost">Lost Only</button>
+      <button onclick="filterItems('Found')" class="btn btn-secondary btn-sm" id="f-Found">Found Only</button>
+      <select id="fCat" class="form-control" style="width:160px;" onchange="filterByCat()">
+        <option value="">All Categories</option>
+        <option value="Bags">Bags</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Documents">Documents</option>
+        <option value="Personal">Personal</option>
+      </select>
+    </div>
+
+    <div id="loadingLF" class="text-center" style="padding:40px;"><div class="spinner" style="margin:0 auto 12px;"></div><p class="text-muted">Loading items...</p></div>
+    <div id="lfGrid" class="grid-3" style="display:none;"></div>
+  </div>
+
+  <script>
+    const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:')
+      ? 'http://localhost:3000/api'
+      : '/api';
+    let allItems = [];
+    let activeType = 'all';
+
+    function showTab(type) {
+      document.getElementById('itemType').value = type === 'lost' ? 'Lost' : 'Found';
+      document.getElementById('formTitle').textContent = type === 'lost' ? '📦 Report a Lost Item' : '🎁 Report a Found Item';
+      document.getElementById('tab-lost').className = `btn btn-sm ${type==='lost'?'btn-primary':'btn-secondary'}`;
+      document.getElementById('tab-found').className = `btn btn-sm ${type==='found'?'btn-primary':'btn-secondary'}`;
+    }
+
+    function filterItems(type) {
+      activeType = type;
+      ['all','Lost','Found'].forEach(t => {
+        const btn = document.getElementById('f-' + t);
+        if (btn) btn.style.cssText = t === type ? 'border:1px solid var(--accent-1);color:var(--accent-1);' : '';
+      });
+      renderItems(type === 'all' ? allItems : allItems.filter(i=>i.type===type));
+    }
+
+    function filterByCat() {
+      const cat = document.getElementById('fCat').value;
+      let filtered = activeType === 'all' ? allItems : allItems.filter(i=>i.type===activeType);
+      if (cat) filtered = filtered.filter(i=>i.category===cat);
+      renderItems(filtered);
+    }
+
+    function renderItems(items) {
+      const grid = document.getElementById('lfGrid');
+      if (!items.length) { grid.innerHTML = '<div class="card text-center" style="padding:40px;grid-column:1/-1;"><p class="text-muted">No items found.</p></div>'; return; }
+      grid.innerHTML = items.map(item => {
+        const isLost = item.type === 'Lost';
+        return `
+        <div class="card fade-in">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="background:${isLost?'rgba(233,69,96,0.15)':'rgba(0,200,151,0.15)'};color:${isLost?'var(--danger)':'var(--success)'};padding:4px 12px;border-radius:20px;font-size:0.78rem;font-weight:600;">${isLost?'📦 LOST':'🎁 FOUND'}</span>
+            <span style="background:${item.status==='Open'?'rgba(245,166,35,0.15)':'rgba(83,52,131,0.2)'};color:${item.status==='Open'?'var(--warning)':'#a06cd5'};padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;">${item.status}</span>
+          </div>
+          <h3 style="font-size:1rem;margin-bottom:6px;">${item.itemName}</h3>
+          <span style="background:var(--bg-secondary);color:var(--text-muted);padding:2px 8px;border-radius:8px;font-size:0.75rem;">${item.category}</span>
+          <p style="margin-top:10px;color:var(--text-secondary);font-size:0.85rem;line-height:1.5;">${item.description}</p>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-color);font-size:0.8rem;">
+            <div style="color:var(--text-muted);">👤 Reported by: <strong style="color:var(--text-primary);">${item.reportedBy}</strong></div>
+            <div style="color:var(--text-muted);margin-top:4px;">📞 Contact: <strong style="color:var(--accent-1);">${item.contactInfo}</strong></div>
+            <div style="color:var(--text-muted);margin-top:4px;">🕒 ${new Date(item.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function submitItem() {
+      const payload = {
+        itemName: document.getElementById('iName').value.trim(),
+        category: document.getElementById('iCategory').value,
+        description: document.getElementById('iDescription').value.trim(),
+        type: document.getElementById('itemType').value,
+        reportedBy: document.getElementById('iReporter').value.trim(),
+        contactInfo: document.getElementById('iContact').value.trim(),
+      };
+      const msg = document.getElementById('iMsg');
+      if (Object.values(payload).some(v=>!v)) {
+        msg.style.display='block'; msg.className='alert alert-danger'; msg.textContent='⚠️ All fields required.'; return;
+      }
+      try {
+        const r = await fetch(`${API}/lost-found`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        msg.style.display='block'; msg.className='alert alert-success'; msg.textContent='✅ Item reported successfully!';
+        ['iName','iDescription','iReporter','iContact'].forEach(id=>document.getElementById(id).value='');
+        document.getElementById('iCategory').value='';
+        setTimeout(loadItems, 1000);
+      } catch(e) { msg.style.display='block'; msg.className='alert alert-danger'; msg.textContent='❌ '+e.message; }
+    }
+
+    async function loadItems() {
+      try {
+        const r = await fetch(`${API}/lost-found`);
+        allItems = await r.json();
+        document.getElementById('loadingLF').style.display='none';
+        document.getElementById('lfGrid').style.display='grid';
+        filterItems('all');
+      } catch(e) {
+        document.getElementById('loadingLF').innerHTML = '<p class="text-muted">⚠️ Backend not reachable.</p>';
+      }
+    }
+    loadItems();
+  </script>
+</body>
+</html>
