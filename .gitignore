@@ -28,6 +28,7 @@ frontend/react/voting-app/build/
 frontend/react/leave-app/build/
 build/
 dist/
+public/
 
 # OS files
 .DS_Store
@@ -42,3 +43,5 @@ desktop.ini
 *.njsproj
 *.sln
 *.sw?
+
+.vercel

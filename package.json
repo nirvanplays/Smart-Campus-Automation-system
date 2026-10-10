@@ -5,7 +5,7 @@
   "scripts": {
     "build:voting": "npm run build --prefix frontend/react/voting-app",
     "build:leave": "npm run build --prefix frontend/react/leave-app",
-    "build": "npm run build:voting && npm run build:leave",
+    "build": "npm run build:voting && npm run build:leave && node scripts/prepare-public.js",
     "postinstall": "npm install --prefix backend-node && npm install --prefix frontend/react/voting-app && npm install --prefix frontend/react/leave-app",
     "start-node": "npm start --prefix backend-node",
     "start-voting": "set PORT=3001 && npm start --prefix frontend/react/voting-app",

@@ -1,0 +1,17 @@
+node_modules
+**/node_modules
+**/node_modules/**
+.git
+.cache
+**/.cache
+**/.cache/**
+backend-java
+backend-node/node_modules
+docs
+database
+*.bat
+*.sh
+*.pptx
+*.jar
+*.class
+*.log
